@@ -1,8 +1,8 @@
 String[] data;
-ArrayList<SightingDay> sightingsList = new ArrayList<SightingDay>();
+ArrayList<SightingDay> sightingsList = new ArrayList<SightingDay>(); // stores the sightingday object for each recorded day
 
 void setup() {
-  size(700, 700);
+  size(700, 960);
   data = loadStrings("mydata.txt");
 
   for (int i = 1; i < data.length; i++) {
@@ -13,7 +13,7 @@ void setup() {
       float stat = Float.parseFloat(pieces[9]);
       float mov = Float.parseFloat(pieces[10]);
 
-      sightingsList.add(new SightingDay(day, total, stat, mov));
+      sightingsList.add(new SightingDay(day, total, stat, mov)); // create new SightingDay object to add to the list
     }
   }
 
@@ -31,22 +31,25 @@ void draw() {
 
   // first 7 data rows (more will be added)
   int numDaysPerWeek = 7;
+  int totalWeeks = (int) Math.ceil(sightingsList.size() / (float) numDaysPerWeek); // Calculate how many rows (weeks) are needed based on total loaded days
   float spacing = width / (float)(numDaysPerWeek + 1);
-  float[] rowY = {160, 360, 560}; // Y positions for Weeks 1, 2, and 3
+  float startY = 120;
+  float rowGap = 122; // Y positions for Weeks 1, 2, and 3
 
-  // Draw up to 3 weeks (21 days)
-  for (int week = 0; week < 3; week++) {
+  // Draw up to as many weeks the data has
+  for (int week = 0; week < totalWeeks; week++) {
+    float currentY = startY + (week * rowGap);
     textSize(13);
     fill(80);
     textAlign(LEFT, CENTER);
-    text("Week " + (week + 1) + ":", 20, rowY[week] - 70);
+    text("Week " + (week + 1) + ":", 15, currentY - 45);
 
     for (int dayInWeek = 0; dayInWeek < numDaysPerWeek; dayInWeek++) {
-      int index = (week * numDaysPerWeek) + dayInWeek;
+      int index = (week * numDaysPerWeek) + dayInWeek; // convert 2D (week, dayInWeek) position into a 1D index in sightingsList
       if (index < sightingsList.size()) {
         SightingDay s = sightingsList.get(index);
         float posX = (dayInWeek + 1) * spacing;
-        s.display(posX, rowY[week]);
+        s.display(posX, currentY);
       }
     }
   }
@@ -59,14 +62,14 @@ class SightingDay {
   float stationary;
   float moving;
 
-  SightingDay(String dayName, float sightings, float stationary, float moving) {
+  SightingDay(String dayName, float sightings, float stationary, float moving) { // constructor
     this.dayName = dayName;
     this.sightings = sightings;
     this.stationary = stationary;
     this.moving = moving;
   }
 
-  void display(float posX, float posY) {
+  void display(float posX, float posY) { // draws the visual currently visible
     float circleDiameter = map(sightings, 30, 100, 25, 120);
 
     // Draw Circle
